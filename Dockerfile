@@ -86,7 +86,10 @@ RUN apt-get -y update && \
         curl \
         python3-dev \
         python3-pip \
+        python3-setuptools \
+        python3-tk \
         python3-venv \
+        python3-wheel \
         xz-utils \
         make \
         libsdl2-dev \
@@ -130,9 +133,6 @@ RUN mkdir -p /opt/toolchains && \
     cd zephyr && \
     pip install --no-cache-dir -r scripts/requirements-base.txt
 
-# Override west manifest with a project-local one (trim unneeded modules)
-COPY scripts/west.yml /opt/toolchains/zephyr/west.yml
-
 # Initialise west workspace and fetch all declared modules
 RUN cd /opt/toolchains && \
     west init -l zephyr && \
@@ -142,24 +142,35 @@ RUN cd /opt/toolchains && \
 RUN cd /opt/toolchains/zephyr && \
     west zephyr-export
 
-# Install remaining Python dependencies via the modern west packages command
+# Install remaining Python dependencies
 RUN cd /opt/toolchains/zephyr && \
-    west packages pip --install
+    pip install --no-cache-dir -r scripts/requirements.txt
 
 # ─── Zephyr SDK 1.0.1 (GNU bundle — ALL architectures) ───────────────────────
 # The GNU bundle includes toolchains for every architecture Zephyr supports:
 #   arm-zephyr-eabi, aarch64-zephyr-elf, arc-zephyr-elf, arc64-zephyr-elf,
 #   mips-zephyr-elf, nios2-zephyr-elf, riscv64-zephyr-elf, sparc-zephyr-elf,
 #   x86_64-zephyr-elf, xtensa-* (espressif, intel, nxp, etc.)
-# SDK install location follows Zephyr's recommended default: ~/zephyr-sdk-<ver>
-# Using `west sdk install` (new in SDK 1.x) handles arch-aware download.
 ENV ZEPHYR_SDK_VERSION=${ZEPHYR_SDK_VERSION}
 ENV ZEPHYR_SDK_INSTALL_DIR=/opt/toolchains/zephyr-sdk-${ZEPHYR_SDK_VERSION}
 
-RUN mkdir -p ${ZEPHYR_SDK_INSTALL_DIR} && \
-    cd /opt/toolchains/zephyr && \
-    west sdk install \
-        --install-dir ${ZEPHYR_SDK_INSTALL_DIR}
+# Download full SDK bundle (all toolchains), extract, and run setup
+RUN if [ "$TARGETARCH" = "amd64" ]; then SDK_ARCH="x86_64"; else SDK_ARCH="aarch64"; fi && \
+    cd /opt/toolchains && \
+    wget ${WGET_ARGS} \
+        https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v${ZEPHYR_SDK_VERSION}/zephyr-sdk-${ZEPHYR_SDK_VERSION}_linux-${SDK_ARCH}_gnu.tar.xz && \
+    tar xf zephyr-sdk-${ZEPHYR_SDK_VERSION}_linux-${SDK_ARCH}_gnu.tar.xz && \
+    rm zephyr-sdk-${ZEPHYR_SDK_VERSION}_linux-${SDK_ARCH}_gnu.tar.xz
+
+# Install host tools (QEMU, OpenOCD, etc.) and register CMake packages
+RUN if [ "$TARGETARCH" = "amd64" ]; then SDK_ARCH="x86_64"; else SDK_ARCH="aarch64"; fi && \
+    cd ${ZEPHYR_SDK_INSTALL_DIR} && \
+    bash setup.sh -c && \
+    wget ${WGET_ARGS} \
+        https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v${ZEPHYR_SDK_VERSION}/hosttools_linux-${SDK_ARCH}.tar.xz && \
+    tar xf hosttools_linux-${SDK_ARCH}.tar.xz && \
+    rm hosttools_linux-${SDK_ARCH}.tar.xz && \
+    bash zephyr-sdk-${SDK_ARCH}-hosttools-standalone-*.sh -y -d .
 
 # ─── VS Code Server (browser IDE) ────────────────────────────────────────────
 ENV VS_CODE_SERVER_VERSION=${VS_CODE_SERVER_VERSION}
