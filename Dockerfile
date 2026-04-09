@@ -2,10 +2,11 @@
 #
 # Base:        Debian 12 "Bookworm" (LTS until June 2028)
 # Zephyr RTOS: 3.7.x  (LTS release, supported until July 2029)
-# Zephyr SDK:  1.0.1  (GNU bundle, all architectures)
+# Zephyr SDK:  0.16.9  (compatible with Zephyr RTOS 3.7.2)
 # References:
 #   https://docs.zephyrproject.org/latest/develop/getting_started/index.html
 #   https://github.com/zephyrproject-rtos/zephyr/wiki/Release-Management
+#   https://github.com/zephyrproject-rtos/sdk-ng/releases/tag/v0.16.9
 
 # ─── Build Arguments ────────────────────────────────────────────────────────
 # Debian 12 "Bookworm" — current LTS, security support until June 2028
@@ -15,10 +16,9 @@ ARG DEBIAN_VERSION=bookworm-slim
 # Pin to the latest point release tag; bump to 3.7.x as patches land.
 ARG ZEPHYR_RTOS_VERSION=3.7.2
 
-# Zephyr SDK 1.0.1 — latest SDK, ships GNU toolchains for ALL architectures:
-#   arm, aarch64, arc, arc64, mips, nios2, riscv, sparc, x86, xtensa variants
-#   https://github.com/zephyrproject-rtos/sdk-ng/releases/tag/v1.0.1
-ARG ZEPHYR_SDK_VERSION=1.0.1
+# Zephyr SDK 0.16.9 — supported with Zephyr 3.7.2, ships GNU toolchains for all Zephyr targets
+#   https://github.com/zephyrproject-rtos/sdk-ng/releases/tag/v0.16.9
+ARG ZEPHYR_SDK_VERSION=0.16.9
 
 # code-server (browser VS Code) — v4.114.1 is the latest release (2026-04-06)
 ARG VS_CODE_SERVER_VERSION=4.114.1
@@ -146,11 +146,8 @@ RUN cd /opt/toolchains/zephyr && \
 RUN cd /opt/toolchains/zephyr && \
     pip install --no-cache-dir -r scripts/requirements.txt
 
-# ─── Zephyr SDK 1.0.1 (GNU bundle — ALL architectures) ───────────────────────
-# The GNU bundle includes toolchains for every architecture Zephyr supports:
-#   arm-zephyr-eabi, aarch64-zephyr-elf, arc-zephyr-elf, arc64-zephyr-elf,
-#   mips-zephyr-elf, nios2-zephyr-elf, riscv64-zephyr-elf, sparc-zephyr-elf,
-#   x86_64-zephyr-elf, xtensa-* (espressif, intel, nxp, etc.)
+# ─── Zephyr SDK 0.16.9 (GNU bundle — all architectures) ──────────────────────
+# The GNU bundle includes toolchains for the Zephyr-supported architectures.
 ENV ZEPHYR_SDK_VERSION=${ZEPHYR_SDK_VERSION}
 ENV ZEPHYR_SDK_INSTALL_DIR=/opt/toolchains/zephyr-sdk-${ZEPHYR_SDK_VERSION}
 
@@ -158,9 +155,9 @@ ENV ZEPHYR_SDK_INSTALL_DIR=/opt/toolchains/zephyr-sdk-${ZEPHYR_SDK_VERSION}
 RUN if [ "$TARGETARCH" = "amd64" ]; then SDK_ARCH="x86_64"; else SDK_ARCH="aarch64"; fi && \
     cd /opt/toolchains && \
     wget ${WGET_ARGS} \
-        https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v${ZEPHYR_SDK_VERSION}/zephyr-sdk-${ZEPHYR_SDK_VERSION}_linux-${SDK_ARCH}_gnu.tar.xz && \
-    tar xf zephyr-sdk-${ZEPHYR_SDK_VERSION}_linux-${SDK_ARCH}_gnu.tar.xz && \
-    rm zephyr-sdk-${ZEPHYR_SDK_VERSION}_linux-${SDK_ARCH}_gnu.tar.xz
+        https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v${ZEPHYR_SDK_VERSION}/zephyr-sdk-${ZEPHYR_SDK_VERSION}_linux-${SDK_ARCH}.tar.xz && \
+    tar xf zephyr-sdk-${ZEPHYR_SDK_VERSION}_linux-${SDK_ARCH}.tar.xz && \
+    rm zephyr-sdk-${ZEPHYR_SDK_VERSION}_linux-${SDK_ARCH}.tar.xz
 
 # Install host tools (QEMU, OpenOCD, etc.) and register CMake packages
 RUN if [ "$TARGETARCH" = "amd64" ]; then SDK_ARCH="x86_64"; else SDK_ARCH="aarch64"; fi && \

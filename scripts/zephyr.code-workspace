@@ -3,6 +3,14 @@
         {
             "name": "/workspace",
             "path": "/workspace"
+        },
+        {
+            "name": "/opt/toolchains/zephyr",
+            "path": "/opt/toolchains/zephyr"
+        },
+        {
+            "name": "/opt/toolchains/modules",
+            "path": "/opt/toolchains/modules"
         }
     ],
     "extensions": {
