@@ -1,0 +1,12 @@
+services:
+  zephyr:
+    image: env-zephyr
+    stdin_open: true
+    tty: true
+    ports:
+      - "3333:3333"
+      - "2222:22"
+      - "8800:8800"
+    volumes:
+      - ./workspace:/workspace
+    working_dir: /workspace
