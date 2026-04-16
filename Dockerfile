@@ -136,7 +136,8 @@ RUN mkdir -p /opt/toolchains && \
 # Initialise west workspace and fetch all declared modules
 RUN cd /opt/toolchains && \
     west init -l zephyr && \
-    west update --narrow -o=--depth=1
+    west update --narrow -o=--depth=1 && \
+    west blobs fetch hal_espressif
 
 # Export the Zephyr CMake package so builds can locate it automatically
 RUN cd /opt/toolchains/zephyr && \

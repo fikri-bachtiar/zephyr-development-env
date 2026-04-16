@@ -10,3 +10,4 @@ services:
     volumes:
       - ./workspace:/workspace
     working_dir: /workspace
+    restart: always
