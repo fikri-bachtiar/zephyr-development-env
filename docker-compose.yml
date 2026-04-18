@@ -9,5 +9,11 @@ services:
       - "8800:8800"
     volumes:
       - ./workspace:/workspace
+      - code-server-data:/root/.local/share/code-server   # code-server (browser) extensions & settings
+      - vscode-server-data:/root/.vscode-server           # VS Code Remote SSH server binary & extensions
     working_dir: /workspace
     restart: always
+
+volumes:
+  code-server-data:   # persists code-server extensions/settings across container recreations
+  vscode-server-data: # persists VS Code Remote SSH server so it doesn't re-download each time
