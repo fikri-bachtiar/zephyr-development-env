@@ -5,9 +5,11 @@ A Docker-based development environment for building [Zephyr RTOS](https://zephyr
 | Component | Version |
 |---|---|
 | Base OS | Debian 12 "Bookworm" |
-| Zephyr RTOS | 3.7.2 (LTS) |
+| Zephyr RTOS | 4.4.0 |
 | Zephyr SDK | 1.0.1 (all architectures) |
-| code-server | 4.93.1 |
+| West | 1.5.0 |
+| MCUboot | 2.4.0-rc1 |
+| code-server | 4.114.1 |
 
 The SDK ships GNU toolchains for every architecture Zephyr supports: ARM, AArch64, ARC, MIPS, NIOS2, RISC-V, SPARC, x86, and all Xtensa variants (Espressif, Intel, NXP, etc.).
 

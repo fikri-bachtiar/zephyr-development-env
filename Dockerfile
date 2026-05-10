@@ -1,24 +1,26 @@
 # Zephyr development image — all boards/architectures
 #
 # Base:        Debian 12 "Bookworm" (LTS until June 2028)
-# Zephyr RTOS: 3.7.x  (LTS release, supported until July 2029)
-# Zephyr SDK:  0.16.9  (compatible with Zephyr RTOS 3.7.2)
+# Zephyr RTOS: 4.4.0  (supported until April 12, 2027)
+# Zephyr SDK:  1.0.1  (compatible with Zephyr RTOS 4.4.0 — first SDK 1.x release)
+# West:        1.5.0
+# MCUboot:     2.4.0-rc1  (pulled via west manifest)
 # References:
 #   https://docs.zephyrproject.org/latest/develop/getting_started/index.html
 #   https://github.com/zephyrproject-rtos/zephyr/wiki/Release-Management
-#   https://github.com/zephyrproject-rtos/sdk-ng/releases/tag/v0.16.9
+#   https://github.com/zephyrproject-rtos/sdk-ng/releases/tag/v1.0.1
 
 # ─── Build Arguments ────────────────────────────────────────────────────────
 # Debian 12 "Bookworm" — current LTS, security support until June 2028
 ARG DEBIAN_VERSION=bookworm-slim
 
-# Zephyr 3.7 LTS — latest LTS branch (supported until July 2029).
-# Pin to the latest point release tag; bump to 3.7.x as patches land.
-ARG ZEPHYR_RTOS_VERSION=3.7.2
+# Zephyr 4.4.0 — first release with Zephyr SDK 1.x support (supported until April 12, 2027).
+# Pin to the release tag; bump to 4.4.x as patches land.
+ARG ZEPHYR_RTOS_VERSION=4.4.0
 
-# Zephyr SDK 0.16.9 — supported with Zephyr 3.7.2, ships GNU toolchains for all Zephyr targets
-#   https://github.com/zephyrproject-rtos/sdk-ng/releases/tag/v0.16.9
-ARG ZEPHYR_SDK_VERSION=0.16.9
+# Zephyr SDK 1.0.1 — paired with Zephyr 4.4.0, ships GNU toolchains for all Zephyr targets
+#   https://github.com/zephyrproject-rtos/sdk-ng/releases/tag/v1.0.1
+ARG ZEPHYR_SDK_VERSION=1.0.1
 
 # code-server (browser VS Code) — v4.114.1 is the latest release (2026-04-06)
 ARG VS_CODE_SERVER_VERSION=4.114.1
@@ -119,11 +121,11 @@ ENV VIRTUAL_ENV=${VIRTUAL_ENV}
 RUN python3 -m venv ${VIRTUAL_ENV}
 ENV PATH="${VIRTUAL_ENV}/bin:$PATH"
 
-# Install west (Zephyr's meta-tool)
-RUN pip install --no-cache-dir west
+# Install west (Zephyr's meta-tool) — pinned to match project requirement
+RUN pip install --no-cache-dir west==1.5.0
 
-# ─── Zephyr RTOS (LTS 3.7.x) ─────────────────────────────────────────────────
-# Checkout the LTS tag directly; no commit-hash workaround needed for 3.7.
+# ─── Zephyr RTOS (4.4.0) ────────────────────────────────────────────────────
+# Checkout the release tag directly.
 ENV ZEPHYR_RTOS_VERSION=${ZEPHYR_RTOS_VERSION}
 
 RUN mkdir -p /opt/toolchains && \
@@ -143,11 +145,11 @@ RUN cd /opt/toolchains && \
 RUN cd /opt/toolchains/zephyr && \
     west zephyr-export
 
-# Install remaining Python dependencies
-RUN cd /opt/toolchains/zephyr && \
-    pip install --no-cache-dir -r scripts/requirements.txt
+# Install remaining Python dependencies (Zephyr 4.x uses west packages)
+RUN cd /opt/toolchains && \
+    west packages pip --install
 
-# ─── Zephyr SDK 0.16.9 (GNU bundle — all architectures) ──────────────────────
+# ─── Zephyr SDK 1.0.1 (GNU bundle — all architectures) ──────────────────────
 # The GNU bundle includes toolchains for the Zephyr-supported architectures.
 ENV ZEPHYR_SDK_VERSION=${ZEPHYR_SDK_VERSION}
 ENV ZEPHYR_SDK_INSTALL_DIR=/opt/toolchains/zephyr-sdk-${ZEPHYR_SDK_VERSION}
